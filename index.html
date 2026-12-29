@@ -512,20 +512,44 @@
                 form.addEventListener('submit', (event) => {
                     event.preventDefault();
 
-                    const name = document.getElementById('name').value.trim();
-                    const email = document.getElementById('email').value.trim();
-                    const message = document.getElementById('message').value.trim();
-                    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+               const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const message = document.getElementById('message').value.trim();
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-                    if (!name || !emailPattern.test(email) || !message) {
-                        formError.classList.remove('hidden');
-                        return;
-                    }
+      if (!name || !emailPattern.test(email) || !message) {
+        formError.classList.remove('hidden');
+        return;
+      }
 
-                    formError.classList.add('hidden');
-                    form.classList.add('hidden');
-                    formSuccess.classList.remove('hidden');
-                });
+      formError.classList.add('hidden');
+
+      const submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+
+      const formData = new FormData(form);
+      formData.append('access_key', '2a887533-a0fd-41ee-bd10-d94edf8b3b28');
+      formData.append('subject', 'MAF Tek Service Request');
+
+      fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: formData
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.success) {
+            form.classList.add('hidden');
+            formSuccess.classList.remove('hidden');
+          } else {
+            formError.classList.remove('hidden');
+          }
+        })
+        .catch(() => {
+          formError.classList.remove('hidden');
+        })
+        .finally(() => {
+          if (submitBtn) submitBtn.disabled = false;
+        });
             }
 
             if (resetFormBtn) {
